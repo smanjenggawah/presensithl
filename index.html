@@ -3,43 +3,1066 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Presensi Pegawai - SMAN Jenggawah</title>
-
-  <!-- Ikon Tab Browser (Favicon) & Layar Utama HP -->
+  <title>Presensi Pegawai SMAN Jenggawah</title>
   <link rel="icon" type="image/png" href="icon.png">
   <link rel="apple-touch-icon" href="icon.png">
   <link rel="manifest" href="manifest.json">
-
-  <!-- Warna Status Bar HP & Mode Layar Penuh iOS -->
   <meta name="theme-color" content="#1e3a8a">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Presensi SMANJ">
 
+  <!-- Library AI Deteksi Matriks Wajah (face-api.js) -->
+  <script defer src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.12/dist/face-api.js"></script>
   <style>
-    * { box-sizing: border-box; }
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100vh;
-      height: 100dvh;
-      overflow: hidden;
-      background-color: #f1f5f9;
+    * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+    body { margin: 0; background: #f1f5f9; color: #0f172a; padding: 14px; }
+    .container { max-width: 460px; margin: 0 auto; background: #fff; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); overflow: hidden; transition: max-width 0.25s; }
+    .container.wide { max-width: 1080px; }
+    .header { background: linear-gradient(135deg, #1e3a8a, #2563eb); color: #fff; padding: 18px; text-align: center; }
+    .header-logo { width: 64px; height: auto; margin-bottom: 6px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.25)); }
+    .header h1 { margin: 0; font-size: 18px; font-weight: 700; }
+    .header p { margin: 4px 0 0; font-size: 12px; opacity: 0.9; }
+    .body { padding: 18px; }
+    .clock-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px; text-align: center; margin-bottom: 14px; }
+    .clock-time { font-size: 25px; font-weight: 700; color: #1e3a8a; letter-spacing: 1px; }
+    .clock-date { font-size: 12px; color: #64748b; margin-top: 2px; }
+    .form-group { margin-bottom: 14px; }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #334155; }
+    select, input, textarea { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 14px; outline: none; font-family: inherit; }
+    textarea { resize: vertical; min-height: 72px; }
+    .btn { width: 100%; padding: 12px; border: none; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer; transition: 0.2s; }
+    .btn-sm { width: auto; padding: 7px 12px; font-size: 12px; }
+    .btn-xs { width: auto; padding: 5px 9px; font-size: 11px; border-radius: 6px; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: #2563eb; color: #fff; }
+    .btn-datang { background: #16a34a; color: #fff; margin-bottom: 10px; }
+    .btn-pulang { background: #ea580c; color: #fff; margin-bottom: 10px; }
+    .btn-danger { background: #dc2626; color: #fff; }
+    .btn-warn { background: #d97706; color: #fff; }
+    .btn-izin { background: #7c3aed; color: #fff; }
+    .btn-cam { background: #0f172a; color: #fff; }
+    .btn-outline { background: #fff; color: #475569; border: 1px solid #cbd5e1; margin-top: 10px; font-size: 13px; padding: 9px; }
+    .btn-admin { background: #f8fafc; color: #1e3a8a; border: 1px dashed #94a3b8; margin-top: 14px; font-size: 12px; padding: 8px; }
+    .info-card { background: #eff6ff; border-radius: 10px; padding: 12px; margin-bottom: 14px; font-size: 13px; line-height: 1.5; }
+    .gps-box { border-radius: 10px; padding: 11px; margin-bottom: 14px; font-size: 13px; border: 1px solid #e2e8f0; background: #f8fafc; }
+    .gps-ok { background: #dcfce7; border-color: #86efac; color: #166534; }
+    .gps-err { background: #fee2e2; border-color: #fca5a5; color: #991b1b; }
+    .status-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .status-item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px; text-align: center; }
+    .status-item small { display: block; color: #64748b; font-size: 11px; }
+    .status-item strong { font-size: 14px; color: #0f172a; display: block; margin-top: 2px; }
+    .badge-warn { display: inline-block; font-size: 10px; background: #fef3c7; color: #92400e; padding: 2px 6px; border-radius: 6px; margin-top: 4px; font-weight: 600; }
+    .badge-ok { display: inline-block; font-size: 11px; background: #dcfce7; color: #166534; padding: 2px 8px; border-radius: 6px; font-weight: 600; }
+    .badge-pending { display: inline-block; font-size: 11px; background: #fef3c7; color: #92400e; padding: 2px 8px; border-radius: 6px; font-weight: 600; }
+    .badge-muted { display: inline-block; font-size: 11px; background: #e2e8f0; color: #475569; padding: 2px 8px; border-radius: 6px; font-weight: 600; }
+
+    /* KOTAK LIVE CAMERA RINGAN */
+    .face-box { background: #f8fafc; border: 2px dashed #cbd5e1; border-radius: 12px; margin-bottom: 14px; padding: 12px; text-align: center; }
+    .face-box.ok { background: #f0fdf4; border-color: #4ade80; }
+    .face-box.reg { background: #fffbeb; border-color: #f59e0b; }
+    .face-box.wait { background: #eff6ff; border-color: #60a5fa; }
+    .face-status { font-size: 13px; color: #475569; margin-bottom: 10px; line-height: 1.45; }
+    .video-wrap { position: relative; width: 100%; max-width: 260px; margin: 0 auto 10px; border-radius: 12px; overflow: hidden; background: #0f172a; }
+    #liveVideo { width: 100%; height: auto; display: block; transform: scaleX(-1); }
+    .face-guide { position: absolute; inset: 14% 20%; border: 2px dashed rgba(255,255,255,0.75); border-radius: 50%; pointer-events: none; }
+
+    .alert { padding: 12px; border-radius: 10px; font-size: 13px; margin-bottom: 14px; display: none; line-height: 1.45; }
+    .alert-ok { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .alert-warn { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; font-weight: 600; }
+    .alert-err { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .hidden { display: none !important; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    /* PANEL ADMIN */
+    .admin-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin-bottom: 16px; background: #f8fafc; padding: 12px; border-radius: 10px; border: 1px solid #e2e8f0; }
+    .admin-bar > div { flex: 1; min-width: 150px; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; }
+    .tab-btn { padding: 8px 14px; border: 1px solid #cbd5e1; background: #fff; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600; color: #475569; }
+    .tab-btn.active { background: #1e3a8a; color: #fff; border-color: #1e3a8a; }
+    .table-wrap { overflow-x: auto; border: 1px solid #e2e8f0; border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { border-bottom: 1px solid #e2e8f0; padding: 8px 10px; text-align: left; white-space: nowrap; vertical-align: middle; }
+    th { background: #f1f5f9; color: #1e293b; font-weight: 700; }
+    .action-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .thumb-wajah { width: 52px; height: 52px; object-fit: cover; border-radius: 8px; border: 1px solid #cbd5e1; cursor: pointer; }
+    .thumb-kerja { width: 72px; height: 72px; object-fit: cover; border-radius: 8px; border: 1px solid #cbd5e1; cursor: pointer; display: block; }
+
+    .modal-overlay { position: fixed; inset: 0; background: rgba(15,23,42,0.8); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 9999; }
+    .modal-box { background: #fff; border-radius: 14px; max-width: 380px; width: 100%; padding: 16px; text-align: center; }
+    .modal-box img { width: 100%; max-height: 380px; object-fit: contain; border-radius: 10px; margin-bottom: 10px; background: #0f172a; }
+
+    @media print {
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      body { background: #fff; padding: 0; }
+      .no-print { display: none !important; }
+      .container { box-shadow: none; max-width: 100% !important; border-radius: 0; }
+      .table-wrap { overflow: visible !important; border: none !important; }
+      .print-header { display: block !important; text-align: center; padding-bottom: 8px; margin-bottom: 14px; }
+      .print-kop { width: 100%; max-width: 780px; height: auto; display: block; margin: 0 auto 8px; }
+      .print-footer { display: flex !important; justify-content: flex-end; margin-top: 32px; page-break-inside: avoid; break-inside: avoid; }
+      table, th, td { border: 1px solid #333 !important; }
+      tr { page-break-inside: avoid; break-inside: avoid; }
+      .thumb-kerja { width: 95px; height: 95px; border: 1px solid #64748b; }
     }
-    iframe {
-      width: 100%;
-      height: 100%;
-      border: none;
-      display: block;
-    }
+    .print-header, .print-footer { display: none; }
   </style>
 </head>
 <body>
-  <iframe
-    src="https://script.google.com/macros/s/AKfycbymVsmJjI9Qv2tsLmb2qIuYfrP2uDQH4SQmzBvk0kq0I04IfNwZiaLE5GHiHY0qKTeL/exec"
-    allow="geolocation; camera"
-    allowfullscreen>
-  </iframe>
+
+<div id="modalFotoWajah" class="modal-overlay hidden no-print" onclick="tutupModalFoto()">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <h4 id="modalFotoNama" style="margin:0 0 10px; color:#1e3a8a;">Preview Foto</h4>
+    <img id="modalFotoImg" src="" alt="Preview Foto">
+    <button class="btn btn-primary btn-sm" style="width:100%;" onclick="tutupModalFoto()">Tutup</button>
+  </div>
+</div>
+
+<div class="container" id="mainContainer">
+  <div class="header no-print">
+    <img src="https://smanjenggawah.github.io/presensithl/icon.png" alt="Logo SMAN Jenggawah" class="header-logo">
+    <h1>PRESENSI PEGAWAI</h1>
+    <p>SMAN Jenggawah • Radius 100m + Live AI Wajah</p>
+  </div>
+
+  <div class="body">
+    <div class="clock-box no-print" id="clockBox">
+      <div class="clock-time" id="jamLive">--:--:--</div>
+      <div class="clock-date" id="tglLive">Memuat waktu...</div>
+    </div>
+
+    <div id="alertBox" class="alert no-print"></div>
+
+    <div id="panelLoading" class="no-print" style="text-align:center; padding: 20px; color:#64748b;">
+      Menghubungkan ke server...
+    </div>
+
+    <!-- PANEL LOGIN PEGAWAI -->
+    <div id="panelLogin" class="hidden no-print">
+      <div class="info-card">
+        <strong>Login Pegawai</strong><br>
+        Pilih nama Anda dan masukkan <strong>PIN</strong> dari Admin TU. Presensi diamankan dengan Live AI Wajah & Radius 100m.
+      </div>
+      <div class="form-group">
+        <label for="selectPegawai">Nama Pegawai</label>
+        <select id="selectPegawai"><option value="">-- Memuat data --</option></select>
+      </div>
+      <div class="form-group">
+        <label for="inputPinPegawai">PIN Pegawai</label>
+        <input type="password" id="inputPinPegawai" inputmode="numeric" placeholder="Masukkan PIN Anda">
+      </div>
+      <button class="btn btn-primary" id="btnLoginPin" onclick="loginPIN()">Masuk ke Aplikasi</button>
+      <button class="btn btn-admin" onclick="bukaLoginAdmin()">Masuk Panel Admin (Laporan & Persetujuan)</button>
+    </div>
+
+    <!-- PANEL PRESENSI UTAMA -->
+    <div id="panelMain" class="hidden no-print">
+      <div class="info-card">
+        <strong id="lblNama">-</strong><br>
+        <small id="lblJabatan" style="color:#475569;">-</small>
+      </div>
+
+      <div class="status-grid">
+        <div class="status-item">
+          <small>Datang (05.00 - 07.00)</small>
+          <strong id="stDatang">Belum</strong>
+          <span id="ketDatangBadge" class="badge-warn hidden"></span>
+        </div>
+        <div class="status-item">
+          <small>Pulang (15.00 - 23.00)</small>
+          <strong id="stPulang">Belum</strong>
+          <span id="ketPulangBadge" class="badge-warn hidden"></span>
+        </div>
+      </div>
+
+      <div id="gpsBox" class="gps-box">Mendeteksi lokasi GPS Anda...</div>
+
+      <!-- KOTAK LIVE CAMERA AI WAJAH (OPTIMASI HP SPEK RENDAH) -->
+      <div id="faceBox" class="face-box">
+        <div id="faceStatusText" class="face-status">Memuat model AI pengenalan wajah...</div>
+
+        <div id="videoWrap" class="video-wrap hidden">
+          <video id="liveVideo" autoplay muted playsinline></video>
+          <div class="face-guide"></div>
+        </div>
+        <canvas id="canvasCam" class="hidden"></canvas>
+        <input type="file" id="inputKameraFallback" accept="image/*" capture="user" class="hidden" onchange="prosesFotoFallback(event)">
+
+        <button class="btn btn-primary hidden" id="btnDaftarWajah" style="background:#d97706;" onclick="mulaiLiveScan('DAFTAR')" disabled>
+          Daftar Wajah Live (1x Saja)
+        </button>
+
+        <button class="btn btn-primary hidden" id="btnCekPersetujuan" onclick="cekUlangStatusWajah()">
+          Cek Status Persetujuan Admin
+        </button>
+
+        <button class="btn btn-cam hidden" id="btnScanWajah" onclick="mulaiLiveScan('PRESENSI')" disabled>
+          Mulai Scan Wajah Live
+        </button>
+
+        <button class="btn btn-danger hidden" id="btnStopScan" onclick="hentikanKamera(true)" style="margin-top:6px;">
+          Batalkan Scan
+        </button>
+
+        <button class="btn btn-outline hidden" id="btnUlangScan" onclick="resetScanWajah()" style="margin-top:6px;">
+          Scan Ulang Wajah
+        </button>
+
+        <button class="btn btn-outline hidden" id="btnFallbackManual" onclick="bukaKameraFallback()" style="margin-top:6px; font-size:12px;">
+          Gunakan Kamera HP Manual (Cadangan)
+        </button>
+      </div>
+
+      <button class="btn btn-datang" id="btnDatang" onclick="kirimPresensi('DATANG')" disabled>Presensi Datang</button>
+      <button class="btn btn-pulang" id="btnPulang" onclick="kirimPresensi('PULANG')" disabled>Presensi Pulang</button>
+      <button class="btn btn-izin" onclick="bukaFormIzin()">Ajukan Izin / Sakit / Dinas Luar</button>
+      <button class="btn btn-primary" style="margin-top:10px; background:#0284c7;" onclick="bukaFormPekerjaan()">Unggah Foto Pekerjaan (0% / 50% / 100%)</button>
+
+      <button class="btn btn-outline" onclick="cekLokasiGPS()">Perbarui Lokasi GPS</button>
+      <button class="btn btn-admin" onclick="bukaLoginAdmin()">Panel Admin (Laporan & Persetujuan)</button>
+    </div>
+
+    <!-- PANEL FORM IZIN -->
+    <div id="panelIzin" class="hidden no-print">
+      <div class="info-card">
+        <strong>Pengajuan Izin / Sakit / Dinas Luar</strong><br>
+        Dapat dikirim dari mana saja. Wajib melampirkan foto/PDF surat keterangan.
+      </div>
+      <div class="form-group">
+        <label for="izinJenis">Jenis Ketidakhadiran / Tugas</label>
+        <select id="izinJenis"><option value="Izin">Izin</option><option value="Sakit">Sakit</option><option value="Dinas Luar">Dinas Luar</option></select>
+      </div>
+      <div class="grid-2">
+        <div class="form-group"><label for="izinMulai">Tanggal Mulai</label><input type="date" id="izinMulai"></div>
+        <div class="form-group"><label for="izinSelesai">Tanggal Selesai</label><input type="date" id="izinSelesai"></div>
+      </div>
+      <div class="form-group"><label for="izinKet">Keterangan / Alasan</label><textarea id="izinKet" placeholder="Contoh: Sakit demam / Bimtek di Cabdin"></textarea></div>
+      <div class="form-group"><label for="izinFile">Surat Keterangan / Tugas (JPG, PNG, PDF - Maks 4MB)</label><input type="file" id="izinFile" accept="image/*,.pdf"></div>
+      <button class="btn btn-izin" id="btnKirimIzin" onclick="kirimPengajuanIzin()">Kirim Pengajuan</button>
+      <button class="btn btn-outline" onclick="tutupFormIzin()">Kembali ke Presensi</button>
+    </div>
+
+    <!-- PANEL FORM FOTO PEKERJAAN -->
+    <div id="panelPekerjaan" class="hidden no-print">
+      <div class="info-card">
+        <strong>Laporan Foto Pekerjaan (Opsional)</strong><br>
+        Unggah foto progres <strong>0%</strong>, <strong>50%</strong>, atau <strong>100%</strong>. Boleh bertahap di hari yang sama.
+      </div>
+      <div class="form-group"><label for="kerjaUraian">Uraian Pekerjaan (Opsional)</label><textarea id="kerjaUraian" placeholder="Contoh: Perawatan taman / Penataan arsip"></textarea></div>
+      <div class="form-group">
+        <label for="fileKerja0">Foto Progres 0% (Sebelum)</label>
+        <input type="file" id="fileKerja0" accept="image/*" onchange="prosesFotoKerja(event, '0')">
+        <img id="prevKerja0" class="hidden" style="width:100%; max-height:140px; object-fit:cover; border-radius:8px; margin-top:6px;">
+      </div>
+      <div class="form-group">
+        <label for="fileKerja50">Foto Progres 50% (Proses)</label>
+        <input type="file" id="fileKerja50" accept="image/*" onchange="prosesFotoKerja(event, '50')">
+        <img id="prevKerja50" class="hidden" style="width:100%; max-height:140px; object-fit:cover; border-radius:8px; margin-top:6px;">
+      </div>
+      <div class="form-group">
+        <label for="fileKerja100">Foto Progres 100% (Selesai)</label>
+        <input type="file" id="fileKerja100" accept="image/*" onchange="prosesFotoKerja(event, '100')">
+        <img id="prevKerja100" class="hidden" style="width:100%; max-height:140px; object-fit:cover; border-radius:8px; margin-top:6px;">
+      </div>
+      <button class="btn btn-primary" style="background:#0284c7;" id="btnKirimKerja" onclick="kirimFotoPekerjaan()">Simpan Foto Pekerjaan</button>
+      <button class="btn btn-outline" onclick="tutupFormPekerjaan()">Kembali ke Presensi</button>
+    </div>
+
+    <!-- PANEL LOGIN ADMIN -->
+    <div id="panelAdminLogin" class="hidden no-print">
+      <div class="info-card"><strong>Akses Khusus Admin</strong><br>Masukkan PIN Admin untuk membuka laporan & persetujuan wajah.</div>
+      <div class="form-group"><label for="inputPinAdmin">PIN Admin</label><input type="password" id="inputPinAdmin" placeholder="Masukkan PIN Admin"></div>
+      <button class="btn btn-primary" id="btnMasukAdmin" onclick="prosesLoginAdmin()">Masuk sebagai Admin</button>
+      <button class="btn btn-outline" onclick="tutupPanelAdmin()">Kembali ke Presensi</button>
+    </div>
+
+    <!-- DASHBOARD ADMIN -->
+    <div id="panelAdminDash" class="hidden">
+      <div class="print-header">
+        <img id="imgKopLaporan" src="https://lh3.googleusercontent.com/d/1OB0y0XksamToRGmxfCwobc899Rac4Alg" alt="Kop Surat SMAN Jenggawah" class="print-kop">
+        <p style="margin:6px 0 0; font-size:13px; font-weight:700;" id="judulCetak">LAPORAN PRESENSI PEGAWAI</p>
+      </div>
+
+      <div class="admin-bar no-print">
+        <div><label for="adminBulan">Bulan Laporan</label><input type="month" id="adminBulan"></div>
+        <div><label for="adminFilterPegawai">Filter Pegawai</label><select id="adminFilterPegawai"><option value="ALL">Semua Pegawai</option></select></div>
+        <div style="flex:0; display:flex; gap:6px;">
+          <button class="btn btn-primary btn-sm" onclick="muatLaporanAdmin()">Tampilkan</button>
+          <button class="btn btn-datang btn-sm" id="btnRefreshAdmin" style="margin-bottom:0;" onclick="muatLaporanAdmin(true)">↻ Refresh Data</button>
+        </div>
+      </div>
+
+      <div class="tabs no-print">
+        <button class="tab-btn active" id="tabRekap" onclick="pilihTabAdmin('REKAP')">Rekap Bulanan</button>
+        <button class="tab-btn" id="tabRiwayat" onclick="pilihTabAdmin('RIWAYAT')">Riwayat Harian</button>
+        <button class="tab-btn" id="tabIzin" onclick="pilihTabAdmin('IZIN')">Data Izin / Sakit / DL</button>
+        <button class="tab-btn" id="tabPekerjaan" onclick="pilihTabAdmin('PEKERJAAN')">Foto Pekerjaan</button>
+        <button class="tab-btn" id="tabWajah" onclick="pilihTabAdmin('WAJAH')">Verifikasi Wajah & Bypass <span id="badgePendingWajah"></span></button>
+      </div>
+
+      <div id="boxTabelRekap" class="table-wrap">
+        <table id="tabelRekap">
+          <thead><tr><th>No</th><th>ID</th><th>Nama Pegawai</th><th>Jabatan</th><th>Hadir</th><th>Telat</th><th>Plg Cepat</th><th>Hanya Dtg</th><th>Hanya Plg</th><th>Izin</th><th>Sakit</th><th>DL</th><th>Total</th></tr></thead>
+          <tbody id="tbodyRekap"></tbody>
+        </table>
+      </div>
+
+      <div id="boxTabelRiwayat" class="table-wrap hidden">
+        <table id="tabelRiwayat">
+          <thead><tr><th>Tanggal</th><th>Nama Pegawai</th><th>Datang</th><th>Ket. Datang</th><th>Verif. Datang</th><th>Pulang</th><th>Ket. Pulang</th><th>Verif. Pulang</th><th>Status</th></tr></thead>
+          <tbody id="tbodyRiwayat"></tbody>
+        </table>
+      </div>
+
+      <div id="boxTabelIzin" class="table-wrap hidden">
+        <table id="tabelIzin">
+          <thead><tr><th>Tanggal</th><th>Nama Pegawai</th><th>Jenis</th><th>Keterangan</th><th class="no-print">Surat Keterangan</th><th>Waktu Lapor</th></tr></thead>
+          <tbody id="tbodyIzin"></tbody>
+        </table>
+      </div>
+
+      <div id="boxTabelPekerjaan" class="table-wrap hidden">
+        <table id="tabelPekerjaan">
+          <thead><tr><th>Tanggal</th><th>Nama Pegawai</th><th>Uraian Pekerjaan</th><th>Foto 0%</th><th>Foto 50%</th><th>Foto 100%</th><th>Update Terakhir</th></tr></thead>
+          <tbody id="tbodyPekerjaan"></tbody>
+        </table>
+      </div>
+
+      <div id="boxTabelWajah" class="table-wrap hidden">
+        <table id="tabelWajah">
+          <thead><tr><th>ID</th><th>Nama Pegawai</th><th class="no-print">Foto Wajah</th><th>Status Sesi</th><th>Status Wajah</th><th class="no-print">Aksi Admin</th></tr></thead>
+          <tbody id="tbodyWajah"></tbody>
+        </table>
+      </div>
+
+      <div class="print-footer">
+        <div style="text-align:center; font-size:12px; width:240px;">
+          <p style="margin:0;">Jember, <span id="tglCetak"></span></p>
+          <p style="margin:2px 0 56px;">Kepala SMAN Jenggawah,</p>
+          <p style="margin:0; font-weight:700; text-decoration:underline;">Dra. Titin Swastinah, M.Si., M.M.</p>
+          <p style="margin:2px 0 0;">NIP. 196809211999032005</p>
+        </div>
+      </div>
+
+      <div class="action-row no-print">
+        <button class="btn btn-datang btn-sm" style="margin-bottom:0;" onclick="unduhExcel()">Unduh Excel (.xls)</button>
+        <button class="btn btn-primary btn-sm" onclick="cetakLaporan()">Cetak / Simpan PDF</button>
+        <button class="btn btn-outline btn-sm" style="margin-top:0;" onclick="tutupPanelAdmin()">Keluar Admin</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ==========================================================
+  // WAJIB GANTI DENGAN URL WEB APP APPS SCRIPT ANDA (/exec)
+  // ==========================================================
+  const API_URL = "URL_WEB_APP_APPS_SCRIPT_ANDA";
+
+  const TOKEN_KEY = "smanj_presensi_token_v1";
+  const MODEL_URL = "https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.12/model";
+
+  let activeSessionToken = "";
+  let currentCoords = null;
+  let isRadiusOk = false;
+  let faceStatus = "Belum";
+  let aiModelsLoaded = false;
+  let modeScanWajah = "PRESENSI";
+  let currentFaceDescriptor = null;
+  let liveStream = null;
+  let scanTimer = null;
+  let isScanning = false;
+  let fotoKerjaData = { "0": "", "50": "", "100": "" };
+  let schoolConfig = null;
+  let activeAdminPin = "";
+  let activeAdminTab = "REKAP";
+
+  // Helper komunikasi API ke Code.gs (text/plain agar bebas CORS preflight)
+  async function callAPI(action, payload = {}) {
+    try {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action, ...payload })
+      });
+      return await res.json();
+    } catch (err) {
+      return { ok: false, msg: "Gagal terhubung ke server: " + err.message };
+    }
+  }
+
+  function updateClock() {
+    const now = new Date();
+    document.getElementById("jamLive").textContent = now.toLocaleTimeString("id-ID", { timeZone: "Asia/Jakarta", hour12: false }) + " WIB";
+    document.getElementById("tglLive").textContent = now.toLocaleDateString("id-ID", { timeZone: "Asia/Jakarta", weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  }
+  setInterval(updateClock, 1000);
+  updateClock();
+
+  function getMenitWIBSekarang() {
+    const parts = new Date().toLocaleTimeString("en-GB", { timeZone: "Asia/Jakarta", hour: "2-digit", minute: "2-digit", hour12: false }).split(":");
+    return parseInt(parts[0], 10) * 60 + parseInt(parts[1], 10);
+  }
+
+  function showAlert(msg, type) {
+    const box = document.getElementById("alertBox");
+    box.textContent = msg;
+    box.className = "alert no-print " + (type === "warn" ? "alert-warn" : (type ? "alert-ok" : "alert-err"));
+    box.style.display = "block";
+  }
+  function hideAlert() { document.getElementById("alertBox").style.display = "none"; }
+
+  function getActiveToken() {
+    if (activeSessionToken) return activeSessionToken;
+    try { return localStorage.getItem(TOKEN_KEY) || ""; } catch (e) { return ""; }
+  }
+
+  function updateTombolPresensi() {
+    const wajahSiap = (faceStatus === "Bypass") || (faceStatus === "Disetujui" && currentFaceDescriptor !== null);
+    const siap = isRadiusOk && wajahSiap;
+    document.getElementById("btnDatang").disabled = !siap;
+    document.getElementById("btnPulang").disabled = !siap;
+  }
+
+  window.onload = async function() {
+    let token = "";
+    try { token = localStorage.getItem(TOKEN_KEY) || ""; } catch (e) {}
+
+    if (token) {
+      const res = await callAPI("cekSesi", { token });
+      document.getElementById("panelLoading").classList.add("hidden");
+      if (res.loggedIn) {
+        activeSessionToken = token;
+        tampilkanPanelMain(res);
+      } else {
+        try { localStorage.removeItem(TOKEN_KEY); } catch (e) {}
+        tampilkanPanelLogin();
+      }
+    } else {
+      document.getElementById("panelLoading").classList.add("hidden");
+      tampilkanPanelLogin();
+    }
+  };
+
+  function sembunyikanSemuaPanel() {
+    hentikanKamera(false);
+    ["panelLogin", "panelMain", "panelIzin", "panelPekerjaan", "panelAdminLogin", "panelAdminDash"].forEach(id => {
+      document.getElementById(id).classList.add("hidden");
+    });
+  }
+
+  async function tampilkanPanelLogin() {
+    document.getElementById("mainContainer").classList.remove("wide");
+    sembunyikanSemuaPanel();
+    document.getElementById("panelLogin").classList.remove("hidden");
+    const res = await callAPI("getDaftarPegawai");
+    const sel = document.getElementById("selectPegawai");
+    sel.innerHTML = '<option value="">-- Pilih Nama Pegawai --</option>';
+    (res.data || []).forEach(p => {
+      const opt = document.createElement("option");
+      opt.value = p.id;
+      opt.textContent = p.nama + (p.jabatan ? " (" + p.jabatan + ")" : "");
+      sel.appendChild(opt);
+    });
+  }
+
+  async function loginPIN() {
+    hideAlert();
+    const idPegawai = document.getElementById("selectPegawai").value;
+    const pin = document.getElementById("inputPinPegawai").value.trim();
+    if (!idPegawai || !pin) return showAlert("Pilih nama pegawai dan masukkan PIN Anda.", false);
+
+    const btn = document.getElementById("btnLoginPin");
+    btn.disabled = true; btn.textContent = "Memverifikasi PIN...";
+
+    const res = await callAPI("loginDenganPIN", { idPegawai, pin });
+    btn.disabled = false; btn.textContent = "Masuk ke Aplikasi";
+    if (res.ok) {
+      activeSessionToken = res.token;
+      try { localStorage.setItem(TOKEN_KEY, res.token); } catch (e) {}
+      showAlert("Login berhasil!", true);
+      const sesi = await callAPI("cekSesi", { token: res.token });
+      if (sesi.loggedIn) tampilkanPanelMain(sesi);
+    } else {
+      showAlert(res.msg, false);
+    }
+  }
+
+  function tampilkanPanelMain(res) {
+    schoolConfig = res.config;
+    faceStatus = res.pegawai.faceStatus || "Belum";
+    document.getElementById("mainContainer").classList.remove("wide");
+    sembunyikanSemuaPanel();
+    document.getElementById("panelMain").classList.remove("hidden");
+
+    document.getElementById("lblNama").textContent = res.pegawai.nama;
+    document.getElementById("lblJabatan").textContent = res.pegawai.jabatan || "Pegawai";
+    updateStatusUI(res.statusHariIni);
+    cekLokasiGPS();
+
+    if (faceStatus === "Bypass") perbaruiTampilanKotakWajah();
+    else muatModelAI();
+  }
+
+  async function cekUlangStatusWajah() {
+    const token = getActiveToken();
+    if (!token) return;
+    const btn = document.getElementById("btnCekPersetujuan");
+    btn.disabled = true; btn.textContent = "Memeriksa status...";
+    const res = await callAPI("cekSesi", { token });
+    btn.disabled = false; btn.textContent = "Cek Status Persetujuan Admin";
+    if (res.loggedIn) {
+      faceStatus = res.pegawai.faceStatus || "Belum";
+      perbaruiTampilanKotakWajah();
+      if (faceStatus === "Bypass") showAlert("Mode Bypass Wajah aktif!", true);
+      else if (faceStatus === "Disetujui") showAlert("Verifikasi wajah Anda sudah disetujui Admin.", true);
+      else if (faceStatus === "Menunggu") showAlert("Status masih menunggu persetujuan Admin TU.", "warn");
+      else showAlert("Pendaftaran wajah ditolak/direset. Silakan daftar ulang.", false);
+    }
+  }
+
+  function updateStatusUI(st) {
+    document.getElementById("stDatang").textContent = st.jamDatang || "Belum";
+    document.getElementById("stPulang").textContent = st.jamPulang || "Belum";
+    const bD = document.getElementById("ketDatangBadge");
+    if (st.ketDatang && st.ketDatang.indexOf("Terlambat") !== -1) { bD.textContent = st.ketDatang; bD.classList.remove("hidden"); } else bD.classList.add("hidden");
+    const bP = document.getElementById("ketPulangBadge");
+    if (st.ketPulang && st.ketPulang.indexOf("Pulang Lebih Cepat") !== -1) { bP.textContent = st.ketPulang; bP.classList.remove("hidden"); } else bP.classList.add("hidden");
+  }
+
+  // ==========================================
+  // LIVE CAMERA AI (OPTIMASI HP SPEK RENDAH)
+  // ==========================================
+  async function muatModelAI() {
+    const statusEl = document.getElementById("faceStatusText");
+    if (aiModelsLoaded) { perbaruiTampilanKotakWajah(); return; }
+
+    statusEl.innerHTML = "Memuat model AI wajah (hanya pertama kali)...";
+    try {
+      let tries = 0;
+      while (typeof faceapi === "undefined" && tries < 30) {
+        await new Promise(r => setTimeout(r, 300));
+        tries++;
+      }
+      if (typeof faceapi === "undefined") throw new Error("Library AI gagal dimuat. Periksa internet.");
+
+      await Promise.all([
+        faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
+        faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
+        faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL)
+      ]);
+      aiModelsLoaded = true;
+      perbaruiTampilanKotakWajah();
+    } catch (err) {
+      statusEl.innerHTML = "<strong style='color:#991b1b;'>Gagal memuat AI:</strong> " + err.message;
+    }
+  }
+
+  function perbaruiTampilanKotakWajah() {
+    const box = document.getElementById("faceBox");
+    const statusEl = document.getElementById("faceStatusText");
+    ["btnDaftarWajah", "btnCekPersetujuan", "btnScanWajah", "btnStopScan", "btnUlangScan", "btnFallbackManual"].forEach(id => {
+      document.getElementById(id).classList.add("hidden");
+    });
+    box.className = "face-box";
+
+    if (faceStatus === "Bypass") {
+      box.classList.add("ok");
+      statusEl.innerHTML = "<strong style='color:#166534;'>Mode Bypass Wajah Aktif (Izin Admin)</strong><br>Langsung tekan Presensi Datang / Pulang dalam radius sekolah.";
+    } else if (faceStatus === "Belum") {
+      box.classList.add("reg");
+      statusEl.innerHTML = "<strong>Wajah Belum Terdaftar</strong><br>Daftarkan wajah Anda 1x terlebih dahulu untuk disetujui Admin TU.";
+      document.getElementById("btnDaftarWajah").classList.remove("hidden");
+      document.getElementById("btnDaftarWajah").disabled = false;
+    } else if (faceStatus === "Menunggu") {
+      box.classList.add("wait");
+      statusEl.innerHTML = "<strong style='color:#1d4ed8;'>Menunggu Persetujuan Admin TU</strong><br>Hubungi Admin TU untuk menyetujui verifikasi wajah Anda.";
+      document.getElementById("btnCekPersetujuan").classList.remove("hidden");
+      document.getElementById("btnCekPersetujuan").disabled = false;
+    } else if (currentFaceDescriptor !== null) {
+      box.classList.add("ok");
+      statusEl.innerHTML = "<strong style='color:#166534;'>Matriks Wajah Siap!</strong><br>Wajah terdeteksi tanpa menyimpan foto. Silakan tekan Presensi Datang / Pulang.";
+      document.getElementById("btnUlangScan").classList.remove("hidden");
+    } else {
+      statusEl.innerHTML = "<strong>Live Scan Wajah Siap</strong><br>Ketuk tombol di bawah, hadapkan wajah ke kamera (otomatis terbaca).";
+      document.getElementById("btnScanWajah").classList.remove("hidden");
+      document.getElementById("btnScanWajah").disabled = false;
+    }
+    updateTombolPresensi();
+  }
+
+  async function mulaiLiveScan(mode) {
+    hideAlert();
+    modeScanWajah = mode;
+    const statusEl = document.getElementById("faceStatusText");
+    const video = document.getElementById("liveVideo");
+    const wrap = document.getElementById("videoWrap");
+
+    document.getElementById("btnDaftarWajah").classList.add("hidden");
+    document.getElementById("btnScanWajah").classList.add("hidden");
+    document.getElementById("btnStopScan").classList.remove("hidden");
+    document.getElementById("btnFallbackManual").classList.remove("hidden");
+    statusEl.innerHTML = "Membuka kamera depan (mode ringan)...";
+
+    try {
+      // Resolusi rendah (320x240) agar lancar di HP spek rendah
+      liveStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: "user", width: { ideal: 320 }, height: { ideal: 240 } },
+        audio: false
+      });
+      video.srcObject = liveStream;
+      await video.play();
+      wrap.classList.remove("hidden");
+      statusEl.innerHTML = "<strong>Hadapkan wajah ke dalam lingkaran...</strong><br>Tahan sebentar, sistem sedang membaca matriks wajah.";
+      isScanning = true;
+      loopDeteksiWajah();
+    } catch (err) {
+      hentikanKamera(false);
+      showAlert("Live kamera tidak tersedia (" + err.name + "). Gunakan tombol Kamera HP Manual di bawah.", "warn");
+      document.getElementById("btnFallbackManual").classList.remove("hidden");
+    }
+  }
+
+  async function loopDeteksiWajah() {
+    if (!isScanning || !liveStream) return;
+    const video = document.getElementById("liveVideo");
+
+    if (video.readyState === 4) {
+      try {
+        // inputSize: 160 sangat ringan untuk CPU/GPU HP spek rendah
+        const det = await faceapi
+          .detectSingleFace(video, new faceapi.TinyFaceDetectorOptions({ inputSize: 160, scoreThreshold: 0.45 }))
+          .withFaceLandmarks()
+          .withFaceDescriptor();
+
+        if (det) {
+          const descriptorArr = Array.from(det.descriptor);
+          let fotoVerifBase64 = "";
+
+          // Ambil 1 snapshot kecil HANYA saat pendaftaran wajah pertama kali
+          if (modeScanWajah === "DAFTAR") {
+            const canvas = document.getElementById("canvasCam");
+            canvas.width = video.videoWidth || 320;
+            canvas.height = video.videoHeight || 240;
+            canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
+            fotoVerifBase64 = canvas.toDataURL("image/jpeg", 0.7);
+            canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height);
+          }
+
+          // Matikan kamera segera agar HP tidak panas / boros RAM
+          hentikanKamera(false);
+          await prosesHasilDescriptor(descriptorArr, fotoVerifBase64);
+          return;
+        }
+      } catch (e) {}
+    }
+
+    // Jeda 700ms antar scan agar HP spek rendah tetap responsif
+    if (isScanning) {
+      scanTimer = setTimeout(loopDeteksiWajah, 700);
+    }
+  }
+
+  function hentikanKamera(refreshUI) {
+    isScanning = false;
+    if (scanTimer) { clearTimeout(scanTimer); scanTimer = null; }
+    if (liveStream) {
+      liveStream.getTracks().forEach(t => t.stop());
+      liveStream = null;
+    }
+    const video = document.getElementById("liveVideo");
+    if (video) video.srcObject = null;
+    document.getElementById("videoWrap").classList.add("hidden");
+    if (refreshUI) perbaruiTampilanKotakWajah();
+  }
+
+  async function prosesHasilDescriptor(descriptorArr, fotoVerifBase64) {
+    if (modeScanWajah === "DAFTAR") {
+      document.getElementById("faceStatusText").innerHTML = "Mengirim pendaftaran & foto verifikasi ke Admin...";
+      const res = await callAPI("daftarWajahPegawai", {
+        token: getActiveToken(),
+        descriptor: descriptorArr,
+        fotoBase64: fotoVerifBase64
+      });
+      showAlert(res.msg, res.ok ? "warn" : false);
+      if (res.ok) {
+        faceStatus = res.faceStatus || "Menunggu";
+        currentFaceDescriptor = null;
+      }
+      perbaruiTampilanKotakWajah();
+    } else {
+      currentFaceDescriptor = descriptorArr;
+      perbaruiTampilanKotakWajah();
+    }
+  }
+
+  function resetScanWajah() {
+    currentFaceDescriptor = null;
+    perbaruiTampilanKotakWajah();
+  }
+
+  // Cadangan Kamera HP Manual (jika HP sangat lama gagal getUserMedia)
+  function bukaKameraFallback() {
+    hentikanKamera(false);
+    document.getElementById("inputKameraFallback").value = "";
+    document.getElementById("inputKameraFallback").click();
+  }
+
+  function prosesFotoFallback(event) {
+    const file = event.target.files[0];
+    if (!file) { perbaruiTampilanKotakWajah(); return; }
+    document.getElementById("faceStatusText").innerHTML = "Menganalisis matriks wajah...";
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const img = new Image();
+      img.onload = async function() {
+        const canvas = document.getElementById("canvasCam");
+        const maxW = 360;
+        const scale = img.width > maxW ? (maxW / img.width) : 1;
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+
+        const det = await faceapi
+          .detectSingleFace(canvas, new faceapi.TinyFaceDetectorOptions({ inputSize: 160, scoreThreshold: 0.4 }))
+          .withFaceLandmarks()
+          .withFaceDescriptor();
+
+        const fotoVerif = (modeScanWajah === "DAFTAR") ? canvas.toDataURL("image/jpeg", 0.7) : "";
+        canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height);
+
+        if (!det) {
+          showAlert("Wajah tidak terdeteksi! Pastikan pencahayaan terang dan wajah menghadap kamera.", false);
+          perbaruiTampilanKotakWajah();
+          return;
+        }
+        await prosesHasilDescriptor(Array.from(det.descriptor), fotoVerif);
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  // ==========================================
+  // GPS & PRESENSI
+  // ==========================================
+  function cekLokasiGPS() {
+    const gpsBox = document.getElementById("gpsBox");
+    gpsBox.className = "gps-box";
+    gpsBox.textContent = "Mendeteksi lokasi GPS...";
+    isRadiusOk = false;
+    updateTombolPresensi();
+
+    if (!navigator.geolocation) {
+      gpsBox.className = "gps-box gps-err";
+      gpsBox.textContent = "Browser tidak mendukung GPS.";
+      return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      function(pos) {
+        currentCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        const jarak = Math.round(hitungJarakClient(schoolConfig.lat, schoolConfig.lng, currentCoords.lat, currentCoords.lng));
+        if (jarak <= schoolConfig.radius) {
+          isRadiusOk = true;
+          gpsBox.className = "gps-box gps-ok";
+          gpsBox.innerHTML = "<strong>Dalam Radius Sekolah</strong><br>Jarak Anda: " + jarak + " meter (Maks. " + schoolConfig.radius + " m)";
+        } else {
+          isRadiusOk = false;
+          gpsBox.className = "gps-box gps-err";
+          gpsBox.innerHTML = "<strong>Di Luar Radius Sekolah</strong><br>Jarak Anda: " + jarak + " meter (Maks. " + schoolConfig.radius + " m).";
+        }
+        updateTombolPresensi();
+      },
+      err => {
+        gpsBox.className = "gps-box gps-err";
+        gpsBox.textContent = "Gagal membaca GPS: " + err.message + ". Pastikan GPS HP aktif.";
+      },
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+    );
+  }
+
+  async function kirimPresensi(tipe) {
+    hideAlert();
+    if (!currentCoords || (faceStatus !== "Bypass" && !currentFaceDescriptor)) {
+      return showAlert("Pastikan GPS dalam radius dan wajah sudah dipindai.", false);
+    }
+
+    const menitNow = getMenitWIBSekarang();
+    if (tipe === "DATANG" && menitNow > 420 && !confirm("PERINGATAN TERLAMBAT!\nSudah lewat pukul 07.00 WIB. Lanjutkan?")) return;
+    if (tipe === "PULANG" && menitNow < 900 && !confirm("PERINGATAN PULANG LEBIH CEPAT!\nBelum pukul 15.00 WIB. Lanjutkan?")) return;
+
+    const btn = tipe === "DATANG" ? document.getElementById("btnDatang") : document.getElementById("btnPulang");
+    const labelAsli = btn.textContent;
+    btn.disabled = true; btn.textContent = "Mencatat presensi...";
+
+    const res = await callAPI("prosesPresensi", {
+      token: getActiveToken(),
+      tipe,
+      lat: currentCoords.lat,
+      lng: currentCoords.lng,
+      descriptor: currentFaceDescriptor
+    });
+
+    btn.textContent = labelAsli;
+    showAlert(res.msg, res.ok ? (res.warning ? "warn" : true) : false);
+    if (res.ok) {
+      if (res.statusHariIni) updateStatusUI(res.statusHariIni);
+      resetScanWajah();
+    } else {
+      updateTombolPresensi();
+    }
+  }
+
+  // ==========================================
+  // FORM IZIN & FOTO PEKERJAAN
+  // ==========================================
+  function bukaFormIzin() {
+    hideAlert(); sembunyikanSemuaPanel();
+    document.getElementById("panelIzin").classList.remove("hidden");
+    const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
+    document.getElementById("izinMulai").value = today;
+    document.getElementById("izinSelesai").value = today;
+    document.getElementById("izinKet").value = "";
+    document.getElementById("izinFile").value = "";
+  }
+  function tutupFormIzin() { hideAlert(); sembunyikanSemuaPanel(); document.getElementById("panelMain").classList.remove("hidden"); }
+
+  function kirimPengajuanIzin() {
+    hideAlert();
+    const jenis = document.getElementById("izinJenis").value;
+    const tglMulai = document.getElementById("izinMulai").value;
+    const tglSelesai = document.getElementById("izinSelesai").value;
+    const keterangan = document.getElementById("izinKet").value.trim();
+    const fileInput = document.getElementById("izinFile");
+
+    if (!tglMulai || !tglSelesai || !keterangan) return showAlert("Lengkapi tanggal dan keterangan.", false);
+    if (!fileInput.files || fileInput.files.length === 0) return showAlert("Wajib melampirkan surat keterangan.", false);
+    const file = fileInput.files[0];
+    if (file.size > 4 * 1024 * 1024) return showAlert("Ukuran file maksimal 4 MB.", false);
+
+    const btn = document.getElementById("btnKirimIzin");
+    btn.disabled = true; btn.textContent = "Mengunggah surat...";
+
+    const reader = new FileReader();
+    reader.onload = async function(e) {
+      const res = await callAPI("ajukanIzin", {
+        token: getActiveToken(), jenis, tglMulai, tglSelesai, keterangan,
+        fileBase64: e.target.result, fileName: file.name
+      });
+      btn.disabled = false; btn.textContent = "Kirim Pengajuan";
+      showAlert(res.msg, res.ok);
+      if (res.ok) { document.getElementById("izinKet").value = ""; document.getElementById("izinFile").value = ""; }
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function bukaFormPekerjaan() { hideAlert(); sembunyikanSemuaPanel(); document.getElementById("panelPekerjaan").classList.remove("hidden"); resetFormPekerjaan(); }
+  function tutupFormPekerjaan() { hideAlert(); sembunyikanSemuaPanel(); document.getElementById("panelMain").classList.remove("hidden"); }
+  function resetFormPekerjaan() {
+    fotoKerjaData = { "0": "", "50": "", "100": "" };
+    document.getElementById("kerjaUraian").value = "";
+    ["0", "50", "100"].forEach(p => { document.getElementById("fileKerja" + p).value = ""; document.getElementById("prevKerja" + p).classList.add("hidden"); });
+  }
+
+  function prosesFotoKerja(event, persen) {
+    const file = event.target.files[0];
+    if (!file) { fotoKerjaData[persen] = ""; document.getElementById("prevKerja" + persen).classList.add("hidden"); return; }
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const img = new Image();
+      img.onload = function() {
+        const canvas = document.getElementById("canvasCam");
+        const maxW = 640, scale = img.width > maxW ? (maxW / img.width) : 1;
+        canvas.width = img.width * scale; canvas.height = img.height * scale;
+        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+        const compressed = canvas.toDataURL("image/jpeg", 0.75);
+        fotoKerjaData[persen] = compressed;
+        const prev = document.getElementById("prevKerja" + persen);
+        prev.src = compressed; prev.classList.remove("hidden");
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  async function kirimFotoPekerjaan() {
+    hideAlert();
+    if (!fotoKerjaData["0"] && !fotoKerjaData["50"] && !fotoKerjaData["100"]) return showAlert("Pilih minimal 1 foto progres.", false);
+    const btn = document.getElementById("btnKirimKerja");
+    btn.disabled = true; btn.textContent = "Mengunggah foto pekerjaan...";
+    const res = await callAPI("simpanFotoPekerjaan", {
+      token: getActiveToken(),
+      uraian: document.getElementById("kerjaUraian").value.trim(),
+      foto0: fotoKerjaData["0"], foto50: fotoKerjaData["50"], foto100: fotoKerjaData["100"]
+    });
+    btn.disabled = false; btn.textContent = "Simpan Foto Pekerjaan";
+    showAlert(res.msg, res.ok);
+    if (res.ok) resetFormPekerjaan();
+  }
+
+  // ==========================================
+  // PANEL ADMIN
+  // ==========================================
+  function bukaModalFoto(url, judul) {
+    document.getElementById("modalFotoNama").textContent = judul;
+    document.getElementById("modalFotoImg").src = url;
+    document.getElementById("modalFotoWajah").classList.remove("hidden");
+  }
+  function tutupModalFoto() { document.getElementById("modalFotoWajah").classList.add("hidden"); document.getElementById("modalFotoImg").src = ""; }
+
+  function bukaLoginAdmin() { hideAlert(); sembunyikanSemuaPanel(); document.getElementById("panelAdminLogin").classList.remove("hidden"); document.getElementById("inputPinAdmin").value = ""; }
+  function tutupPanelAdmin() { activeAdminPin = ""; hideAlert(); document.getElementById("mainContainer").classList.remove("wide"); sembunyikanSemuaPanel(); window.onload(); }
+
+  async function prosesLoginAdmin() {
+    hideAlert();
+    const pin = document.getElementById("inputPinAdmin").value.trim();
+    if (!pin) return showAlert("Masukkan PIN Admin.", false);
+    const btn = document.getElementById("btnMasukAdmin");
+    btn.disabled = true; btn.textContent = "Memeriksa PIN...";
+    const res = await callAPI("loginAdmin", { pin });
+    btn.disabled = false; btn.textContent = "Masuk sebagai Admin";
+    if (!res.ok) return showAlert(res.msg, false);
+
+    activeAdminPin = pin;
+    sembunyikanSemuaPanel();
+    document.getElementById("panelAdminDash").classList.remove("hidden");
+    document.getElementById("mainContainer").classList.add("wide");
+    const now = new Date();
+    document.getElementById("adminBulan").value = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0");
+    muatLaporanAdmin();
+  }
+
+  async function aksiWajahAdmin(idPegawai, namaPegawai, aksi) {
+    let label = "MENYETUJUI pendaftaran wajah";
+    if (aksi === "TOLAK") label = "MENOLAK & MERESET wajah";
+    if (aksi === "RESET_HP") label = "MEMAKSA LOGOUT sesi aktif";
+    if (aksi === "BYPASS") label = "MENGAKTIFKAN BYPASS WAJAH";
+    if (aksi === "BATAL_BYPASS") label = "MEMBATALKAN BYPASS WAJAH";
+    if (!confirm("Yakin ingin " + label + " untuk " + namaPegawai + "?")) return;
+
+    showAlert("Memproses...", true);
+    const res = await callAPI("prosesPersetujuanWajah", { pin: activeAdminPin, idPegawai, aksi });
+    showAlert(res.msg, res.ok);
+    if (res.ok) muatLaporanAdmin();
+  }
+
+  function toImgDrive(url) {
+    if (!url || !url.startsWith("http")) return "";
+    const m = url.match(/(?:\/d\/|[?&]id=)([-\w]{25,})/);
+    return m ? "https://lh3.googleusercontent.com/d/" + m[1] : url;
+  }
+
+  function renderThumbKerja(url, label, namaPeg) {
+    const imgUrl = toImgDrive(url);
+    if (!imgUrl) return "-";
+    const safeJudul = (namaPeg + " - Progres " + label).replace(/'/g, "\\'");
+    return `<img src="${imgUrl}" class="thumb-kerja" alt="${label}" onclick="bukaModalFoto('${imgUrl}','${safeJudul}')">`;
+  }
+
+  async function muatLaporanAdmin(isRefresh) {
+    const bulan = document.getElementById("adminBulan").value;
+    const filterIdPegawai = document.getElementById("adminFilterPegawai").value || "ALL";
+    const btnRef = document.getElementById("btnRefreshAdmin");
+    if (btnRef) { btnRef.disabled = true; btnRef.textContent = "Memuat..."; }
+    showAlert(isRefresh ? "Menyegarkan data terbaru..." : "Memuat laporan " + bulan + "...", true);
+
+    const res = await callAPI("getLaporanAdmin", { pin: activeAdminPin, bulan, filterIdPegawai });
+    if (btnRef) { btnRef.disabled = false; btnRef.textContent = "↻ Refresh Data"; }
+    if (!res.ok) return showAlert(res.msg, false);
+
+    if (isRefresh) showAlert("Data diperbarui pukul " + new Date().toLocaleTimeString("id-ID", { timeZone: "Asia/Jakarta", hour12: false }) + " WIB.", true);
+    else hideAlert();
+
+    const sel = document.getElementById("adminFilterPegawai");
+    if (sel.options.length <= 1 && res.daftarPegawai) {
+      res.daftarPegawai.forEach(p => { const o = document.createElement("option"); o.value = p.id; o.textContent = p.nama; sel.appendChild(o); });
+      sel.value = filterIdPegawai;
+    }
+
+    document.getElementById("tbodyRekap").innerHTML = res.rekap.map((r, i) => `<tr><td>${i+1}</td><td>${r.id}</td><td>${r.nama}</td><td>${r.jabatan}</td><td>${r.lengkap}</td><td>${r.terlambat}</td><td>${r.pulangCepat}</td><td>${r.hanyaDatang}</td><td>${r.hanyaPulang}</td><td>${r.izin}</td><td>${r.sakit}</td><td>${r.dinasLuar}</td><td><strong>${r.total}</strong></td></tr>`).join("");
+
+    document.getElementById("tbodyRiwayat").innerHTML = res.riwayat.length === 0
+      ? '<tr><td colspan="9" style="text-align:center;color:#64748b;">Belum ada riwayat presensi.</td></tr>'
+      : res.riwayat.map(w => `<tr><td>${w.tanggal}</td><td>${w.nama}</td><td>${w.jamDatang}</td><td>${w.ketDatang}</td><td>${w.verifDatang}</td><td>${w.jamPulang}</td><td>${w.ketPulang}</td><td>${w.verifPulang}</td><td>${w.status}</td></tr>`).join("");
+
+    document.getElementById("tbodyIzin").innerHTML = (!res.izin || res.izin.length === 0)
+      ? '<tr><td colspan="6" style="text-align:center;color:#64748b;">Belum ada data Izin / Sakit / DL.</td></tr>'
+      : res.izin.map(z => `<tr><td>${z.tanggal}</td><td>${z.nama}</td><td><strong>${z.jenis}</strong></td><td style="white-space:normal;min-width:180px;">${z.keterangan}</td><td class="no-print">${z.lampiran && z.lampiran.startsWith("http") ? `<a href="${z.lampiran}" target="_blank">Buka Surat</a>` : "-"}</td><td>${z.waktu}</td></tr>`).join("");
+
+    document.getElementById("tbodyPekerjaan").innerHTML = (!res.pekerjaan || res.pekerjaan.length === 0)
+      ? '<tr><td colspan="7" style="text-align:center;color:#64748b;">Belum ada foto pekerjaan.</td></tr>'
+      : res.pekerjaan.map(k => `<tr><td>${k.tanggal}</td><td>${k.nama}</td><td style="white-space:normal;min-width:160px;">${k.uraian}</td><td>${renderThumbKerja(k.foto0,"0%",k.nama)}</td><td>${renderThumbKerja(k.foto50,"50%",k.nama)}</td><td>${renderThumbKerja(k.foto100,"100%",k.nama)}</td><td>${k.waktu}</td></tr>`).join("");
+
+    let jmlPending = 0;
+    document.getElementById("tbodyWajah").innerHTML = (res.wajah || []).map(p => {
+      if (p.statusWajah === "Menunggu") jmlPending++;
+      const safeNama = p.nama.replace(/'/g, "\\'");
+      const imgWajah = toImgDrive(p.fotoWajah);
+      const fotoHtml = imgWajah ? `<img src="${imgWajah}" class="thumb-wajah" onclick="bukaModalFoto('${imgWajah}','Foto Verifikasi: ${safeNama}')">` : `<span style="color:#94a3b8;font-size:11px;">Belum ada</span>`;
+      const hpBadge = p.hasDevice ? `<span class="badge-ok">Aktif</span>` : `<span class="badge-muted">Belum Login</span>`;
+      let wBadge = `<span class="badge-muted">${p.statusWajah}</span>`, aksi = "";
+
+      if (p.statusWajah === "Bypass") {
+        wBadge = `<span class="badge-ok" style="background:#dbeafe;color:#1e40af;">Bypass Wajah</span>`;
+        aksi += `<button class="btn btn-outline btn-xs" style="margin:0 4px 0 0;" onclick="aksiWajahAdmin('${p.id}','${safeNama}','BATAL_BYPASS')">Batal Bypass</button>`;
+      } else if (p.statusWajah === "Menunggu") {
+        wBadge = `<span class="badge-pending">Menunggu</span>`;
+        aksi += `<button class="btn btn-datang btn-xs" style="margin:0 4px 0 0;" onclick="aksiWajahAdmin('${p.id}','${safeNama}','SETUJUI')">Setujui</button>`;
+        aksi += `<button class="btn btn-danger btn-xs" style="margin:0 4px 0 0;" onclick="aksiWajahAdmin('${p.id}','${safeNama}','TOLAK')">Tolak</button>`;
+        aksi += `<button class="btn btn-primary btn-xs" style="margin:0 4px 0 0;" onclick="aksiWajahAdmin('${p.id}','${safeNama}','BYPASS')">Bypass Wajah</button>`;
+      } else if (p.statusWajah === "Disetujui") {
+        wBadge = `<span class="badge-ok">Disetujui</span>`;
+        aksi += `<button class="btn btn-warn btn-xs" style="margin:0 4px 0 0;" onclick="aksiWajahAdmin('${p.id}','${safeNama}','TOLAK')">Reset Wajah</button>`;
+        aksi += `<button class="btn btn-primary btn-xs" style="margin:0 4px 0 0;" onclick="aksiWajahAdmin('${p.id}','${safeNama}','BYPASS')">Bypass Wajah</button>`;
+      } else {
+        aksi += `<button class="btn btn-primary btn-xs" style="margin:0 4px 0 0;" onclick="aksiWajahAdmin('${p.id}','${safeNama}','BYPASS')">Bypass Wajah</button>`;
+      }
+      if (p.hasDevice) aksi += `<button class="btn btn-danger btn-xs" onclick="aksiWajahAdmin('${p.id}','${safeNama}','RESET_HP')">Paksa Logout</button>`;
+      return `<tr><td>${p.id}</td><td><strong>${p.nama}</strong><br><small style="color:#64748b;">${p.jabatan}</small></td><td class="no-print">${fotoHtml}</td><td>${hpBadge}</td><td>${wBadge}</td><td class="no-print">${aksi}</td></tr>`;
+    }).join("");
+    document.getElementById("badgePendingWajah").textContent = jmlPending > 0 ? "(" + jmlPending + ")" : "";
+  }
+
+  function pilihTabAdmin(tab) {
+    activeAdminTab = tab;
+    [["REKAP","tabRekap","boxTabelRekap"],["RIWAYAT","tabRiwayat","boxTabelRiwayat"],["IZIN","tabIzin","boxTabelIzin"],["PEKERJAAN","tabPekerjaan","boxTabelPekerjaan"],["WAJAH","tabWajah","boxTabelWajah"]].forEach(([k,t,b]) => {
+      document.getElementById(t).classList.toggle("active", tab === k);
+      document.getElementById(b).classList.toggle("hidden", tab !== k);
+    });
+  }
+
+  function cetakLaporan() {
+    const bulan = document.getElementById("adminBulan").value;
+    let judul = "REKAP KEHADIRAN PEGAWAI BULAN " + bulan;
+    if (activeAdminTab === "RIWAYAT") judul = "RIWAYAT PRESENSI HARIAN PEGAWAI BULAN " + bulan;
+    if (activeAdminTab === "IZIN") judul = "DAFTAR IZIN, SAKIT & DINAS LUAR BULAN " + bulan;
+    if (activeAdminTab === "PEKERJAAN") judul = "LAPORAN PROGRES PEKERJAAN PEGAWAI BULAN " + bulan;
+    if (activeAdminTab === "WAJAH") judul = "STATUS VERIFIKASI WAJAH & BYPASS PEGAWAI";
+    document.getElementById("judulCetak").textContent = judul;
+    document.getElementById("tglCetak").textContent = new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+    const imgKop = document.getElementById("imgKopLaporan");
+    if (imgKop && !imgKop.complete) { imgKop.onload = () => window.print(); imgKop.onerror = () => window.print(); }
+    else window.print();
+  }
+
+  function unduhExcel() {
+    const bulan = document.getElementById("adminBulan").value;
+    let tableId = "tabelRekap", prefix = "Rekap_Presensi_";
+    if (activeAdminTab === "RIWAYAT") { tableId = "tabelRiwayat"; prefix = "Riwayat_Presensi_"; }
+    if (activeAdminTab === "IZIN") { tableId = "tabelIzin"; prefix = "Data_Izin_DL_"; }
+    if (activeAdminTab === "PEKERJAAN") { tableId = "tabelPekerjaan"; prefix = "Foto_Pekerjaan_"; }
+    if (activeAdminTab === "WAJAH") { tableId = "tabelWajah"; prefix = "Status_Wajah_"; }
+    const blob = new Blob([`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"></head><body><h3>SMAN JENGGAWAH - ${activeAdminTab} (${bulan})</h3>${document.getElementById(tableId).outerHTML}</body></html>`], { type: "application/vnd.ms-excel" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a"); a.href = url; a.download = prefix + "SMAN_Jenggawah_" + bulan + ".xls"; a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function hitungJarakClient(lat1, lon1, lat2, lon2) {
+    const R = 6371000, toRad = d => d * Math.PI / 180;
+    const dLat = toRad(lat2 - lat1), dLon = toRad(lon2 - lon1);
+    const a = Math.sin(dLat/2)**2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon/2)**2;
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+  }
+</script>
 </body>
 </html>
