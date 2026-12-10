@@ -13,16 +13,16 @@
   <script defer src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.12/dist/face-api.js"></script>
   <style>
     * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
-    body { margin: 0; background: #f1f5f9; color: #0f172a; padding: 14px; }
+    body { margin: 0; background: #f1f5f9; color: #0f172a; padding: 12px; }
     .container { max-width: 460px; margin: 0 auto; background: #fff; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); overflow: hidden; transition: max-width 0.25s; }
     .container.wide { max-width: 1080px; }
-    .header { background: linear-gradient(135deg, #1e3a8a, #2563eb); color: #fff; padding: 18px; text-align: center; }
-    .header-logo { width: 64px; height: auto; margin-bottom: 6px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.25)); }
+    .header { background: linear-gradient(135deg, #1e3a8a, #2563eb); color: #fff; padding: 16px; text-align: center; }
+    .header-logo { width: 58px; height: auto; margin-bottom: 6px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.25)); }
     .header h1 { margin: 0; font-size: 18px; font-weight: 700; }
-    .header p { margin: 4px 0 0; font-size: 12px; opacity: 0.9; }
-    .body { padding: 18px; }
-    .clock-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px; text-align: center; margin-bottom: 14px; }
-    .clock-time { font-size: 25px; font-weight: 700; color: #1e3a8a; letter-spacing: 1px; }
+    .header p { margin: 3px 0 0; font-size: 12px; opacity: 0.9; }
+    .body { padding: 16px; }
+    .clock-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 9px; text-align: center; margin-bottom: 12px; }
+    .clock-time { font-size: 24px; font-weight: 700; color: #1e3a8a; letter-spacing: 1px; }
     .clock-date { font-size: 12px; color: #64748b; margin-top: 2px; }
     .form-group { margin-bottom: 14px; }
     label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #334155; }
@@ -33,20 +33,20 @@
     .btn-xs { width: auto; padding: 5px 9px; font-size: 11px; border-radius: 6px; }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn-primary { background: #2563eb; color: #fff; }
-    .btn-datang { background: #16a34a; color: #fff; margin-bottom: 10px; }
-    .btn-pulang { background: #ea580c; color: #fff; margin-bottom: 10px; }
+    .btn-datang { background: #16a34a; color: #fff; }
+    .btn-pulang { background: #ea580c; color: #fff; }
     .btn-danger { background: #dc2626; color: #fff; }
     .btn-warn { background: #d97706; color: #fff; }
     .btn-izin { background: #7c3aed; color: #fff; }
-    .btn-cam { background: #0f172a; color: #fff; }
     .btn-outline { background: #fff; color: #475569; border: 1px solid #cbd5e1; margin-top: 10px; font-size: 13px; padding: 9px; }
     .btn-admin { background: #f8fafc; color: #1e3a8a; border: 1px dashed #94a3b8; margin-top: 14px; font-size: 12px; padding: 8px; }
-    .info-card { background: #eff6ff; border-radius: 10px; padding: 12px; margin-bottom: 14px; font-size: 13px; line-height: 1.5; }
-    .gps-box { border-radius: 10px; padding: 11px; margin-bottom: 14px; font-size: 13px; border: 1px solid #e2e8f0; background: #f8fafc; }
+    .info-card { background: #eff6ff; border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; font-size: 13px; line-height: 1.45; }
+    .presensi-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .gps-box { border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; font-size: 13px; border: 1px solid #e2e8f0; background: #f8fafc; }
     .gps-ok { background: #dcfce7; border-color: #86efac; color: #166534; }
     .gps-err { background: #fee2e2; border-color: #fca5a5; color: #991b1b; }
-    .status-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
-    .status-item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px; text-align: center; }
+    .status-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .status-item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 9px; text-align: center; }
     .status-item small { display: block; color: #64748b; font-size: 11px; }
     .status-item strong { font-size: 14px; color: #0f172a; display: block; margin-top: 2px; }
     .badge-warn { display: inline-block; font-size: 10px; background: #fef3c7; color: #92400e; padding: 2px 6px; border-radius: 6px; margin-top: 4px; font-weight: 600; }
@@ -55,16 +55,17 @@
     .badge-muted { display: inline-block; font-size: 11px; background: #e2e8f0; color: #475569; padding: 2px 8px; border-radius: 6px; font-weight: 600; }
 
     /* KOTAK LIVE CAMERA RINGAN */
-    .face-box { background: #f8fafc; border: 2px dashed #cbd5e1; border-radius: 12px; margin-bottom: 14px; padding: 12px; text-align: center; }
+    .face-box { background: #f8fafc; border: 2px dashed #cbd5e1; border-radius: 12px; margin-bottom: 12px; padding: 11px; text-align: center; }
     .face-box.ok { background: #f0fdf4; border-color: #4ade80; }
     .face-box.reg { background: #fffbeb; border-color: #f59e0b; }
     .face-box.wait { background: #eff6ff; border-color: #60a5fa; }
-    .face-status { font-size: 13px; color: #475569; margin-bottom: 10px; line-height: 1.45; }
-    .video-wrap { position: relative; width: 100%; max-width: 260px; margin: 0 auto 10px; border-radius: 12px; overflow: hidden; background: #0f172a; }
+    .face-box.scanning { background: #eff6ff; border: 2px solid #2563eb; }
+    .face-status { font-size: 13px; color: #475569; line-height: 1.45; }
+    .video-wrap { position: relative; width: 100%; max-width: 250px; margin: 10px auto 8px; border-radius: 12px; overflow: hidden; background: #0f172a; }
     #liveVideo { width: 100%; height: auto; display: block; transform: scaleX(-1); }
-    .face-guide { position: absolute; inset: 14% 20%; border: 2px dashed rgba(255,255,255,0.75); border-radius: 50%; pointer-events: none; }
+    .face-guide { position: absolute; inset: 14% 20%; border: 2px dashed rgba(255,255,255,0.8); border-radius: 50%; pointer-events: none; }
 
-    .alert { padding: 12px; border-radius: 10px; font-size: 13px; margin-bottom: 14px; display: none; line-height: 1.45; }
+    .alert { padding: 11px; border-radius: 10px; font-size: 13px; margin-bottom: 12px; display: none; line-height: 1.45; }
     .alert-ok { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
     .alert-warn { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; font-weight: 600; }
     .alert-err { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
@@ -159,6 +160,44 @@
         <small id="lblJabatan" style="color:#475569;">-</small>
       </div>
 
+      <!-- TOMBOL PRESENSI DATANG & PULANG (1 KLIK LANGSUNG BUKA LIVE SCAN) -->
+      <div class="presensi-actions">
+        <button class="btn btn-datang" id="btnDatang" onclick="mulaiPresensi('DATANG')" disabled>Presensi Datang</button>
+        <button class="btn btn-pulang" id="btnPulang" onclick="mulaiPresensi('PULANG')" disabled>Presensi Pulang</button>
+      </div>
+
+      <!-- KOTAK STATUS AI & LIVE CAMERA (OTOMATIS MUNCUL SAAT KLIK DATANG/PULANG ATAU DAFTAR) -->
+      <div id="faceBox" class="face-box">
+        <div id="faceStatusText" class="face-status">Memuat model AI pengenalan wajah...</div>
+
+        <div id="videoWrap" class="video-wrap hidden">
+          <video id="liveVideo" autoplay muted playsinline></video>
+          <div class="face-guide"></div>
+        </div>
+        <canvas id="canvasCam" class="hidden"></canvas>
+        <input type="file" id="inputKameraFallback" accept="image/*" capture="user" class="hidden" onchange="prosesFotoFallback(event)">
+
+        <button class="btn btn-primary hidden" id="btnDaftarWajah" style="background:#d97706; margin-top:10px;" onclick="mulaiLiveScan('DAFTAR')" disabled>
+          Daftar Wajah Live (1x Saja)
+        </button>
+
+        <button class="btn btn-primary hidden" id="btnCekPersetujuan" style="margin-top:10px;" onclick="cekUlangStatusWajah()">
+          Cek Status Persetujuan Admin
+        </button>
+
+        <button class="btn btn-danger hidden" id="btnStopScan" onclick="hentikanKamera(true)" style="margin-top:6px;">
+          Batalkan Scan
+        </button>
+
+        <button class="btn btn-outline hidden" id="btnFallbackManual" onclick="bukaKameraFallback()" style="margin-top:6px; font-size:12px;">
+          Gunakan Kamera HP Manual (Cadangan)
+        </button>
+      </div>
+
+      <!-- STATUS GPS -->
+      <div id="gpsBox" class="gps-box">Mendeteksi lokasi GPS Anda...</div>
+
+      <!-- STATUS PRESENSI HARI INI -->
       <div class="status-grid">
         <div class="status-item">
           <small>Datang (05.00 - 07.00)</small>
@@ -172,46 +211,6 @@
         </div>
       </div>
 
-      <div id="gpsBox" class="gps-box">Mendeteksi lokasi GPS Anda...</div>
-
-      <!-- KOTAK LIVE CAMERA AI WAJAH (OPTIMASI HP SPEK RENDAH) -->
-      <div id="faceBox" class="face-box">
-        <div id="faceStatusText" class="face-status">Memuat model AI pengenalan wajah...</div>
-
-        <div id="videoWrap" class="video-wrap hidden">
-          <video id="liveVideo" autoplay muted playsinline></video>
-          <div class="face-guide"></div>
-        </div>
-        <canvas id="canvasCam" class="hidden"></canvas>
-        <input type="file" id="inputKameraFallback" accept="image/*" capture="user" class="hidden" onchange="prosesFotoFallback(event)">
-
-        <button class="btn btn-primary hidden" id="btnDaftarWajah" style="background:#d97706;" onclick="mulaiLiveScan('DAFTAR')" disabled>
-          Daftar Wajah Live (1x Saja)
-        </button>
-
-        <button class="btn btn-primary hidden" id="btnCekPersetujuan" onclick="cekUlangStatusWajah()">
-          Cek Status Persetujuan Admin
-        </button>
-
-        <button class="btn btn-cam hidden" id="btnScanWajah" onclick="mulaiLiveScan('PRESENSI')" disabled>
-          Mulai Scan Wajah Live
-        </button>
-
-        <button class="btn btn-danger hidden" id="btnStopScan" onclick="hentikanKamera(true)" style="margin-top:6px;">
-          Batalkan Scan
-        </button>
-
-        <button class="btn btn-outline hidden" id="btnUlangScan" onclick="resetScanWajah()" style="margin-top:6px;">
-          Scan Ulang Wajah
-        </button>
-
-        <button class="btn btn-outline hidden" id="btnFallbackManual" onclick="bukaKameraFallback()" style="margin-top:6px; font-size:12px;">
-          Gunakan Kamera HP Manual (Cadangan)
-        </button>
-      </div>
-
-      <button class="btn btn-datang" id="btnDatang" onclick="kirimPresensi('DATANG')" disabled>Presensi Datang</button>
-      <button class="btn btn-pulang" id="btnPulang" onclick="kirimPresensi('PULANG')" disabled>Presensi Pulang</button>
       <button class="btn btn-izin" onclick="bukaFormIzin()">Ajukan Izin / Sakit / Dinas Luar</button>
       <button class="btn btn-primary" style="margin-top:10px; background:#0284c7;" onclick="bukaFormPekerjaan()">Unggah Foto Pekerjaan (0% / 50% / 100%)</button>
 
@@ -365,16 +364,16 @@
   let faceStatus = "Belum";
   let aiModelsLoaded = false;
   let modeScanWajah = "PRESENSI";
-  let currentFaceDescriptor = null;
+  let pendingPresensiTipe = "";
   let liveStream = null;
   let scanTimer = null;
   let isScanning = false;
+  let isSubmitting = false;
   let fotoKerjaData = { "0": "", "50": "", "100": "" };
   let schoolConfig = null;
   let activeAdminPin = "";
   let activeAdminTab = "REKAP";
 
-  // Helper komunikasi API ke Code.gs (text/plain agar bebas CORS preflight)
   async function callAPI(action, payload = {}) {
     try {
       const res = await fetch(API_URL, {
@@ -415,8 +414,8 @@
   }
 
   function updateTombolPresensi() {
-    const wajahSiap = (faceStatus === "Bypass") || (faceStatus === "Disetujui" && currentFaceDescriptor !== null);
-    const siap = isRadiusOk && wajahSiap;
+    const wajahSiap = (faceStatus === "Bypass") || (faceStatus === "Disetujui" && aiModelsLoaded);
+    const siap = isRadiusOk && wajahSiap && !isScanning && !isSubmitting;
     document.getElementById("btnDatang").disabled = !siap;
     document.getElementById("btnPulang").disabled = !siap;
   }
@@ -442,6 +441,7 @@
   };
 
   function sembunyikanSemuaPanel() {
+    pendingPresensiTipe = "";
     hentikanKamera(false);
     ["panelLogin", "panelMain", "panelIzin", "panelPekerjaan", "panelAdminLogin", "panelAdminDash"].forEach(id => {
       document.getElementById(id).classList.add("hidden");
@@ -511,7 +511,7 @@
     if (res.loggedIn) {
       faceStatus = res.pegawai.faceStatus || "Belum";
       perbaruiTampilanKotakWajah();
-      if (faceStatus === "Bypass") showAlert("Mode Bypass Wajah aktif!", true);
+      if (faceStatus === "Bypass") showAlert("Mode Bypass Wajah aktif! Langsung tekan Datang / Pulang.", true);
       else if (faceStatus === "Disetujui") showAlert("Verifikasi wajah Anda sudah disetujui Admin.", true);
       else if (faceStatus === "Menunggu") showAlert("Status masih menunggu persetujuan Admin TU.", "warn");
       else showAlert("Pendaftaran wajah ditolak/direset. Silakan daftar ulang.", false);
@@ -528,7 +528,7 @@
   }
 
   // ==========================================
-  // LIVE CAMERA AI (OPTIMASI HP SPEK RENDAH)
+  // LIVE CAMERA AI (ALUR 1 KLIK DATANG/PULANG)
   // ==========================================
   async function muatModelAI() {
     const statusEl = document.getElementById("faceStatusText");
@@ -558,51 +558,83 @@
   function perbaruiTampilanKotakWajah() {
     const box = document.getElementById("faceBox");
     const statusEl = document.getElementById("faceStatusText");
-    ["btnDaftarWajah", "btnCekPersetujuan", "btnScanWajah", "btnStopScan", "btnUlangScan", "btnFallbackManual"].forEach(id => {
+    ["btnDaftarWajah", "btnCekPersetujuan", "btnStopScan", "btnFallbackManual"].forEach(id => {
       document.getElementById(id).classList.add("hidden");
     });
     box.className = "face-box";
 
     if (faceStatus === "Bypass") {
       box.classList.add("ok");
-      statusEl.innerHTML = "<strong style='color:#166534;'>Mode Bypass Wajah Aktif (Izin Admin)</strong><br>Langsung tekan Presensi Datang / Pulang dalam radius sekolah.";
+      statusEl.innerHTML = "<strong style='color:#166534;'>Mode Bypass Wajah Aktif (Izin Admin)</strong><br>Tekan Presensi Datang / Pulang langsung tanpa scan wajah.";
     } else if (faceStatus === "Belum") {
       box.classList.add("reg");
       statusEl.innerHTML = "<strong>Wajah Belum Terdaftar</strong><br>Daftarkan wajah Anda 1x terlebih dahulu untuk disetujui Admin TU.";
       document.getElementById("btnDaftarWajah").classList.remove("hidden");
-      document.getElementById("btnDaftarWajah").disabled = false;
+      document.getElementById("btnDaftarWajah").disabled = !aiModelsLoaded;
     } else if (faceStatus === "Menunggu") {
       box.classList.add("wait");
       statusEl.innerHTML = "<strong style='color:#1d4ed8;'>Menunggu Persetujuan Admin TU</strong><br>Hubungi Admin TU untuk menyetujui verifikasi wajah Anda.";
       document.getElementById("btnCekPersetujuan").classList.remove("hidden");
       document.getElementById("btnCekPersetujuan").disabled = false;
-    } else if (currentFaceDescriptor !== null) {
-      box.classList.add("ok");
-      statusEl.innerHTML = "<strong style='color:#166534;'>Matriks Wajah Siap!</strong><br>Wajah terdeteksi tanpa menyimpan foto. Silakan tekan Presensi Datang / Pulang.";
-      document.getElementById("btnUlangScan").classList.remove("hidden");
+    } else if (!aiModelsLoaded) {
+      statusEl.innerHTML = "Memuat model AI pengenalan wajah...";
     } else {
-      statusEl.innerHTML = "<strong>Live Scan Wajah Siap</strong><br>Ketuk tombol di bawah, hadapkan wajah ke kamera (otomatis terbaca).";
-      document.getElementById("btnScanWajah").classList.remove("hidden");
-      document.getElementById("btnScanWajah").disabled = false;
+      box.classList.add("ok");
+      statusEl.innerHTML = "<strong style='color:#166534;'>AI Wajah Siap</strong> • Tekan <strong>Presensi Datang</strong> atau <strong>Pulang</strong> di atas untuk langsung memindai wajah.";
     }
     updateTombolPresensi();
+  }
+
+  // Dipanggil saat tombol Presensi Datang / Pulang diklik
+  function mulaiPresensi(tipe) {
+    hideAlert();
+    if (!currentCoords || !isRadiusOk) {
+      return showAlert("Pastikan GPS aktif dan Anda berada dalam radius sekolah.", false);
+    }
+    if (faceStatus !== "Bypass" && faceStatus !== "Disetujui") {
+      return showAlert("Wajah Anda belum terdaftar atau belum disetujui Admin.", false);
+    }
+    if (faceStatus !== "Bypass" && !aiModelsLoaded) {
+      return showAlert("Model AI masih dimuat, tunggu beberapa detik.", "warn");
+    }
+
+    const menitNow = getMenitWIBSekarang();
+    if (tipe === "DATANG" && menitNow > 420 && !confirm("PERINGATAN TERLAMBAT!\nSudah lewat pukul 07.00 WIB. Lanjutkan presensi datang?")) return;
+    if (tipe === "PULANG" && menitNow < 900 && !confirm("PERINGATAN PULANG LEBIH CEPAT!\nBelum pukul 15.00 WIB. Lanjutkan presensi pulang?")) return;
+
+    // Jika mode Bypass, langsung kirim ke server tanpa membuka kamera
+    if (faceStatus === "Bypass") {
+      kirimPresensiKeServer(tipe, null);
+      return;
+    }
+
+    // Jika mode normal, simpan tipe lalu otomatis buka Live Camera
+    pendingPresensiTipe = tipe;
+    mulaiLiveScan("PRESENSI");
   }
 
   async function mulaiLiveScan(mode) {
     hideAlert();
     modeScanWajah = mode;
+    const box = document.getElementById("faceBox");
     const statusEl = document.getElementById("faceStatusText");
     const video = document.getElementById("liveVideo");
     const wrap = document.getElementById("videoWrap");
 
+    box.className = "face-box scanning";
     document.getElementById("btnDaftarWajah").classList.add("hidden");
-    document.getElementById("btnScanWajah").classList.add("hidden");
+    document.getElementById("btnCekPersetujuan").classList.add("hidden");
     document.getElementById("btnStopScan").classList.remove("hidden");
     document.getElementById("btnFallbackManual").classList.remove("hidden");
-    statusEl.innerHTML = "Membuka kamera depan (mode ringan)...";
+
+    const labelMode = (mode === "DAFTAR") ? "Pendaftaran Wajah" : ("Presensi " + pendingPresensiTipe);
+    statusEl.innerHTML = "Membuka kamera depan untuk <strong>" + labelMode + "</strong>...";
+
+    isScanning = true;
+    updateTombolPresensi();
 
     try {
-      // Resolusi rendah (320x240) agar lancar di HP spek rendah
+      // Resolusi ringan 320x240 agar lancar di HP spek rendah
       liveStream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: "user", width: { ideal: 320 }, height: { ideal: 240 } },
         audio: false
@@ -610,13 +642,14 @@
       video.srcObject = liveStream;
       await video.play();
       wrap.classList.remove("hidden");
-      statusEl.innerHTML = "<strong>Hadapkan wajah ke dalam lingkaran...</strong><br>Tahan sebentar, sistem sedang membaca matriks wajah.";
-      isScanning = true;
+      statusEl.innerHTML = "<strong>" + labelMode + "</strong><br>Hadapkan wajah ke lingkaran, presensi akan terkirim otomatis.";
       loopDeteksiWajah();
     } catch (err) {
       hentikanKamera(false);
-      showAlert("Live kamera tidak tersedia (" + err.name + "). Gunakan tombol Kamera HP Manual di bawah.", "warn");
+      box.className = "face-box reg";
+      statusEl.innerHTML = "<strong>Kamera live tidak tersedia (" + err.name + ")</strong><br>Ketuk tombol Kamera HP Manual di bawah untuk melanjutkan " + labelMode + ".";
       document.getElementById("btnFallbackManual").classList.remove("hidden");
+      document.getElementById("btnStopScan").classList.remove("hidden");
     }
   }
 
@@ -626,7 +659,7 @@
 
     if (video.readyState === 4) {
       try {
-        // inputSize: 160 sangat ringan untuk CPU/GPU HP spek rendah
+        // inputSize: 160 sangat ringan untuk HP spek rendah
         const det = await faceapi
           .detectSingleFace(video, new faceapi.TinyFaceDetectorOptions({ inputSize: 160, scoreThreshold: 0.45 }))
           .withFaceLandmarks()
@@ -636,7 +669,6 @@
           const descriptorArr = Array.from(det.descriptor);
           let fotoVerifBase64 = "";
 
-          // Ambil 1 snapshot kecil HANYA saat pendaftaran wajah pertama kali
           if (modeScanWajah === "DAFTAR") {
             const canvas = document.getElementById("canvasCam");
             canvas.width = video.videoWidth || 320;
@@ -646,7 +678,6 @@
             canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height);
           }
 
-          // Matikan kamera segera agar HP tidak panas / boros RAM
           hentikanKamera(false);
           await prosesHasilDescriptor(descriptorArr, fotoVerifBase64);
           return;
@@ -654,13 +685,12 @@
       } catch (e) {}
     }
 
-    // Jeda 700ms antar scan agar HP spek rendah tetap responsif
     if (isScanning) {
       scanTimer = setTimeout(loopDeteksiWajah, 700);
     }
   }
 
-  function hentikanKamera(refreshUI) {
+  function hentikanKamera(batalOlehUser) {
     isScanning = false;
     if (scanTimer) { clearTimeout(scanTimer); scanTimer = null; }
     if (liveStream) {
@@ -670,35 +700,31 @@
     const video = document.getElementById("liveVideo");
     if (video) video.srcObject = null;
     document.getElementById("videoWrap").classList.add("hidden");
-    if (refreshUI) perbaruiTampilanKotakWajah();
+
+    if (batalOlehUser) {
+      pendingPresensiTipe = "";
+      perbaruiTampilanKotakWajah();
+    }
   }
 
   async function prosesHasilDescriptor(descriptorArr, fotoVerifBase64) {
     if (modeScanWajah === "DAFTAR") {
       document.getElementById("faceStatusText").innerHTML = "Mengirim pendaftaran & foto verifikasi ke Admin...";
+      ["btnStopScan", "btnFallbackManual"].forEach(id => document.getElementById(id).classList.add("hidden"));
       const res = await callAPI("daftarWajahPegawai", {
         token: getActiveToken(),
         descriptor: descriptorArr,
         fotoBase64: fotoVerifBase64
       });
       showAlert(res.msg, res.ok ? "warn" : false);
-      if (res.ok) {
-        faceStatus = res.faceStatus || "Menunggu";
-        currentFaceDescriptor = null;
-      }
+      if (res.ok) faceStatus = res.faceStatus || "Menunggu";
       perbaruiTampilanKotakWajah();
     } else {
-      currentFaceDescriptor = descriptorArr;
-      perbaruiTampilanKotakWajah();
+      const tipe = pendingPresensiTipe || "DATANG";
+      await kirimPresensiKeServer(tipe, descriptorArr);
     }
   }
 
-  function resetScanWajah() {
-    currentFaceDescriptor = null;
-    perbaruiTampilanKotakWajah();
-  }
-
-  // Cadangan Kamera HP Manual (jika HP sangat lama gagal getUserMedia)
   function bukaKameraFallback() {
     hentikanKamera(false);
     document.getElementById("inputKameraFallback").value = "";
@@ -707,42 +733,81 @@
 
   function prosesFotoFallback(event) {
     const file = event.target.files[0];
-    if (!file) { perbaruiTampilanKotakWajah(); return; }
+    if (!file) {
+      pendingPresensiTipe = "";
+      perbaruiTampilanKotakWajah();
+      return;
+    }
     document.getElementById("faceStatusText").innerHTML = "Menganalisis matriks wajah...";
+    ["btnStopScan", "btnFallbackManual"].forEach(id => document.getElementById(id).classList.add("hidden"));
 
     const reader = new FileReader();
     reader.onload = function(e) {
       const img = new Image();
       img.onload = async function() {
-        const canvas = document.getElementById("canvasCam");
-        const maxW = 360;
-        const scale = img.width > maxW ? (maxW / img.width) : 1;
-        canvas.width = img.width * scale;
-        canvas.height = img.height * scale;
-        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+        try {
+          const canvas = document.getElementById("canvasCam");
+          const maxW = 360;
+          const scale = img.width > maxW ? (maxW / img.width) : 1;
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
 
-        const det = await faceapi
-          .detectSingleFace(canvas, new faceapi.TinyFaceDetectorOptions({ inputSize: 160, scoreThreshold: 0.4 }))
-          .withFaceLandmarks()
-          .withFaceDescriptor();
+          const det = await faceapi
+            .detectSingleFace(canvas, new faceapi.TinyFaceDetectorOptions({ inputSize: 160, scoreThreshold: 0.4 }))
+            .withFaceLandmarks()
+            .withFaceDescriptor();
 
-        const fotoVerif = (modeScanWajah === "DAFTAR") ? canvas.toDataURL("image/jpeg", 0.7) : "";
-        canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height);
+          const fotoVerif = (modeScanWajah === "DAFTAR") ? canvas.toDataURL("image/jpeg", 0.7) : "";
+          canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height);
 
-        if (!det) {
-          showAlert("Wajah tidak terdeteksi! Pastikan pencahayaan terang dan wajah menghadap kamera.", false);
+          if (!det) {
+            pendingPresensiTipe = "";
+            showAlert("Wajah tidak terdeteksi! Pastikan pencahayaan terang dan wajah menghadap kamera.", false);
+            perbaruiTampilanKotakWajah();
+            return;
+          }
+          await prosesHasilDescriptor(Array.from(det.descriptor), fotoVerif);
+        } catch (err) {
+          pendingPresensiTipe = "";
+          showAlert("Gagal memproses wajah: " + err.message, false);
           perbaruiTampilanKotakWajah();
-          return;
         }
-        await prosesHasilDescriptor(Array.from(det.descriptor), fotoVerif);
       };
       img.src = e.target.result;
     };
     reader.readAsDataURL(file);
   }
 
+  async function kirimPresensiKeServer(tipe, descriptorArr) {
+    isSubmitting = true;
+    updateTombolPresensi();
+    ["btnStopScan", "btnFallbackManual"].forEach(id => document.getElementById(id).classList.add("hidden"));
+
+    const btn = tipe === "DATANG" ? document.getElementById("btnDatang") : document.getElementById("btnPulang");
+    const labelAsli = tipe === "DATANG" ? "Presensi Datang" : "Presensi Pulang";
+    btn.textContent = "Mencatat...";
+    document.getElementById("faceStatusText").innerHTML = "Wajah terbaca! Memverifikasi & mengirim Presensi <strong>" + tipe + "</strong>...";
+
+    const res = await callAPI("prosesPresensi", {
+      token: getActiveToken(),
+      tipe,
+      lat: currentCoords.lat,
+      lng: currentCoords.lng,
+      descriptor: descriptorArr
+    });
+
+    isSubmitting = false;
+    pendingPresensiTipe = "";
+    btn.textContent = labelAsli;
+
+    showAlert(res.msg, res.ok ? (res.warning ? "warn" : true) : false);
+    if (res.ok && res.statusHariIni) updateStatusUI(res.statusHariIni);
+    perbaruiTampilanKotakWajah();
+  }
+
   // ==========================================
-  // GPS & PRESENSI
+  // GPS
   // ==========================================
   function cekLokasiGPS() {
     const gpsBox = document.getElementById("gpsBox");
@@ -780,38 +845,6 @@
     );
   }
 
-  async function kirimPresensi(tipe) {
-    hideAlert();
-    if (!currentCoords || (faceStatus !== "Bypass" && !currentFaceDescriptor)) {
-      return showAlert("Pastikan GPS dalam radius dan wajah sudah dipindai.", false);
-    }
-
-    const menitNow = getMenitWIBSekarang();
-    if (tipe === "DATANG" && menitNow > 420 && !confirm("PERINGATAN TERLAMBAT!\nSudah lewat pukul 07.00 WIB. Lanjutkan?")) return;
-    if (tipe === "PULANG" && menitNow < 900 && !confirm("PERINGATAN PULANG LEBIH CEPAT!\nBelum pukul 15.00 WIB. Lanjutkan?")) return;
-
-    const btn = tipe === "DATANG" ? document.getElementById("btnDatang") : document.getElementById("btnPulang");
-    const labelAsli = btn.textContent;
-    btn.disabled = true; btn.textContent = "Mencatat presensi...";
-
-    const res = await callAPI("prosesPresensi", {
-      token: getActiveToken(),
-      tipe,
-      lat: currentCoords.lat,
-      lng: currentCoords.lng,
-      descriptor: currentFaceDescriptor
-    });
-
-    btn.textContent = labelAsli;
-    showAlert(res.msg, res.ok ? (res.warning ? "warn" : true) : false);
-    if (res.ok) {
-      if (res.statusHariIni) updateStatusUI(res.statusHariIni);
-      resetScanWajah();
-    } else {
-      updateTombolPresensi();
-    }
-  }
-
   // ==========================================
   // FORM IZIN & FOTO PEKERJAAN
   // ==========================================
@@ -824,7 +857,7 @@
     document.getElementById("izinKet").value = "";
     document.getElementById("izinFile").value = "";
   }
-  function tutupFormIzin() { hideAlert(); sembunyikanSemuaPanel(); document.getElementById("panelMain").classList.remove("hidden"); }
+  function tutupFormIzin() { hideAlert(); sembunyikanSemuaPanel(); document.getElementById("panelMain").classList.remove("hidden"); perbaruiTampilanKotakWajah(); }
 
   function kirimPengajuanIzin() {
     hideAlert();
@@ -856,7 +889,7 @@
   }
 
   function bukaFormPekerjaan() { hideAlert(); sembunyikanSemuaPanel(); document.getElementById("panelPekerjaan").classList.remove("hidden"); resetFormPekerjaan(); }
-  function tutupFormPekerjaan() { hideAlert(); sembunyikanSemuaPanel(); document.getElementById("panelMain").classList.remove("hidden"); }
+  function tutupFormPekerjaan() { hideAlert(); sembunyikanSemuaPanel(); document.getElementById("panelMain").classList.remove("hidden"); perbaruiTampilanKotakWajah(); }
   function resetFormPekerjaan() {
     fotoKerjaData = { "0": "", "50": "", "100": "" };
     document.getElementById("kerjaUraian").value = "";
